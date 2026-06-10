@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(BeatApp());
+}
+
+class BeatApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: "Beat Upload App",
+      theme: ThemeData(
+        primarySwatch: Colors.deepPurple,
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  List<Map<String, String>> beats = [];
+
+  // ADD BEAT (placeholder upload)
+  void uploadBeat() {
+    setState(() {
+      beats.add({
+        "name": "Beat ${beats.length + 1}",
+        "url": "https://example.com/beat${beats.length + 1}.mp3"
+      });
+    });
+  }
+
+  // SHARE LINK
+  void shareBeat(String url) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text("Share Beat Link"),
+        content: SelectableText(url),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Close"),
+          )
+        ],
+      ),
+    );
+  }
+
+  // DELETE BEAT
+  void deleteBeat(int index) {
+    setState(() {
+      beats.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("🎵 My Beat Library"),
+        centerTitle: true,
+      ),
+
+      body: beats.isEmpty
+          ? Center(
+              child: Text(
+                "No beats yet.\nClick + to upload",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 18),
+              ),
+            )
+          : ListView.builder(
+              itemCount: beats.length,
+              itemBuilder: (context, index) {
+                return Card(
+                  margin: EdgeInsets.all(10),
+                  child: ListTile(
+                    leading: Icon(Icons.music_note),
+                    title: Text(beats[index]["name"]!),
+                    subtitle: Text(beats[index]["url"]!),
+
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.share),
+                          onPressed: () =>
+                              shareBeat(beats[index]["url"]!),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.delete),
+                          onPressed: () => deleteBeat(index),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: uploadBeat,
+        child: Icon(Icons.upload),
+      ),
+    );
+  }
+}
